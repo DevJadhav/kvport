@@ -1,0 +1,42 @@
+{
+  "n_docs": 100,
+  "geometry": "matched",
+  "directions": {
+    "qwen3_8b_base_to_llama31_8b": {
+      "exact_endpoint_rate": 0.9999804305283757,
+      "mean_byte_lag": 3.913894324853229e-05,
+      "max_byte_lag": 3.0,
+      "frac_lag_gt8_bytes": 0.0,
+      "repeated_source_rate": 0.00019569471624266145,
+      "source_dropped_rate": 0.020729708749029643,
+      "empty_row_rate": 0.0,
+      "frac_docs_last_row_lagged": 0.0,
+      "tokens_per_doc_source": 1043.43,
+      "tokens_per_doc_target": 1022.0,
+      "uncovered_tail": {
+        "frac_docs": 0.0,
+        "median_rows": 0.0,
+        "mean_rows": 0.0,
+        "max_rows": 0
+      }
+    },
+    "llama31_8b_to_qwen3_8b_base": {
+      "exact_endpoint_rate": 0.9797360703812317,
+      "mean_byte_lag": 0.02780058651026393,
+      "max_byte_lag": 5.0,
+      "frac_lag_gt8_bytes": 0.0,
+      "repeated_source_rate": 0.020361681329423266,
+      "source_dropped_rate": 0.00019952911129733828,
+      "empty_row_rate": 9.775171065493646e-06,
+      "frac_docs_last_row_lagged": 0.02,
+      "tokens_per_doc_source": 1002.36,
+      "tokens_per_doc_target": 1023.0,
+      "uncovered_tail": {
+        "frac_docs": 0.02,
+        "median_rows": 0.0,
+        "mean_rows": 0.03,
+        "max_rows": 2
+      }
+    }
+  }
+}

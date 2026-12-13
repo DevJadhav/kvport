@@ -1,0 +1,10 @@
+repo_id: HuggingFaceFW/fineweb-edu
+revision: "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9"
+subset: sample-10BT
+train_docs: 500
+selection_docs: 100
+dev_docs: 100
+test_docs: 256
+target_seq_len: 1024
+calibration_stride: 4
+split_seed: 20260825

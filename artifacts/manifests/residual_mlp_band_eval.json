@@ -1,0 +1,39 @@
+{
+  "experiment": "w6b",
+  "g6b_status": "FAIL",
+  "g6b_directions": [
+    {
+      "direction": "qwen3_8b_base_to_llama31_8b",
+      "n_mlp": 100,
+      "ridge_recovery": 0.34815772470556466,
+      "ridge_ppl": 245.79511121601303,
+      "mlp_recovery": 0.3454765415485726,
+      "mlp_ppl": 248.68169136833924,
+      "ppl_regression": 0.01174384688957216,
+      "wilcoxon_p": 0.015495739833762862,
+      "mlp_significant": false,
+      "dev_sign": "-",
+      "native_minus_ceil": -0.0019149990544246975,
+      "native_vs_ceil_p": 0.7078260175355122,
+      "native_ok": true,
+      "audit_sign": "-"
+    },
+    {
+      "direction": "llama31_8b_to_qwen3_8b_base",
+      "n_mlp": 100,
+      "ridge_recovery": 0.7527685320067253,
+      "ridge_ppl": 14.741477200927458,
+      "mlp_recovery": 0.7590856054505369,
+      "mlp_ppl": 14.472958228771523,
+      "ppl_regression": -0.018215201129167764,
+      "wilcoxon_p": 0.07833622768872563,
+      "mlp_significant": false,
+      "dev_sign": "+",
+      "native_minus_ceil": -0.006457406850386178,
+      "native_vs_ceil_p": 0.5576277849455258,
+      "native_ok": true,
+      "audit_sign": "+"
+    }
+  ],
+  "remount_test": false
+}

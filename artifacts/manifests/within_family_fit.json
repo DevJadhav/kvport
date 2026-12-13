@@ -1,0 +1,46 @@
+{
+  "accumulate_s": 1704.3300800060001,
+  "blocked": false,
+  "bundles": {
+    "1": {
+      "n_params": 134348800,
+      "sha256": "53ef4777857c268f4e058ce114eb9f2aa38178b483d7ea21838fce5a2f787567"
+    },
+    "12": {
+      "n_params": 1610743808,
+      "sha256": "ea699e97bd27532d9060f76f21a30a629b1fe547f071328c7d94fc6e71e71ff9"
+    },
+    "all": {
+      "n_params": 4831969280,
+      "sha256": "791fb5e0b2e013cc1cc5334a8196bfa861075023dbb1fb96cd5868e10938ef8a"
+    }
+  },
+  "device": "cuda",
+  "fit_s": 15590.068278544,
+  "gpu_probe": {
+    "allocated_gb": 0.025,
+    "cuda": true,
+    "gemm_ok": true,
+    "gpu_count": 1,
+    "gpu_names": [
+      "NVIDIA A100-SXM4-80GB"
+    ]
+  },
+  "k_sweep": [
+    "1",
+    "12",
+    "all"
+  ],
+  "lambda": 0.01,
+  "selection_s": 1633.387827658,
+  "t115_n_params_expected": 1610612736,
+  "t115_n_params_k12": 1610743808,
+  "t115_param_count_ok": false,
+  "top12_hash": "7d10a4ab7cbb0b8ba02d380b16fd7124c6bc58dff28ae8ecddb6ce4709506e41",
+  "val_r2_K_k1": 0.5843103909187743,
+  "val_r2_K_k12": 0.6664967889896724,
+  "val_r2_K_kall": 0.5704080907506552,
+  "val_r2_V_k1": 0.42615181774526123,
+  "val_r2_V_k12": 0.5364289899646482,
+  "val_r2_V_kall": 0.3936705424831647
+}

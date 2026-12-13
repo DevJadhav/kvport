@@ -1,0 +1,21 @@
+repo_id: meta-llama/Llama-3.1-8B
+revision: "d04e592bb4f6aa9cfee91e2e20afa771667e1d4b"
+tokenizer_repo_id: meta-llama/Llama-3.1-8B
+tokenizer_revision: "d04e592bb4f6aa9cfee91e2e20afa771667e1d4b"
+dtype: bfloat16
+attention_backend: eager
+expected_layers: 32
+expected_kv_heads: 8
+expected_query_heads: 32
+expected_head_dim: 128
+expected_hidden_size: 4096
+expected_rope_theta: 500000.0
+rope_scaling:
+  rope_type: llama3
+  factor: 8.0
+  low_freq_factor: 1.0
+  high_freq_factor: 4.0
+  original_max_position_embeddings: 8192
+qk_norm: false
+adds_bos: true
+capture_point: post_rope

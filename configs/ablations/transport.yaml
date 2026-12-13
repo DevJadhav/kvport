@@ -1,0 +1,3 @@
+axis: transport
+values: [endpoint, index_aligned, none]
+extended: [strict_prefix, overlap, replicate]

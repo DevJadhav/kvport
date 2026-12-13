@@ -1,0 +1,10 @@
+kind: residual_mlp
+top_k: 8
+ridge_lambda: 0.01
+transport: endpoint
+rope_policy: strip_apply
+hidden_dims: [1024, 1024]
+alpha: 1.0
+beta: 0.0
+gamma: 0.0
+zero_init_last: true

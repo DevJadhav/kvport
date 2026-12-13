@@ -1,0 +1,49 @@
+% Figure 1: KVPort pipeline. Offline calibration fits the per-head map;
+% online handoff transplants a source cache into the receiver.
+% Requires figures/_preamble.tex (loaded by main.tex).
+\begin{tikzpicture}[node distance=0.75cm and 0.7cm]
+
+% ---------- Offline calibration (top row) ----------
+\node[stage, fill=ptcyan!15] (cal)                     {Calibration\\corpus};
+\node[frozen, right=of cal]  (srccap)                  {Source LM\\prefill};
+\node[frozen, above=0.5cm of srccap, xshift=2.55cm] (tgtcap) {Receiver LM\\prefill};
+\node[op,     right=1.6cm of srccap] (strip)           {Strip\\source RoPE};
+\node[learned, right=of strip] (fit)                   {Fit per-head\\ridge $W$};
+
+\draw[arrow] (cal) -- (srccap);
+\draw[arrow] (srccap) -- node[note, above] {$K,V$} (strip);
+\draw[arrow] (strip) -- node[note, above] {$C_s$} (fit);
+\draw[arrow] (tgtcap) -| node[note, near start, above] {target $K,V$} (fit);
+\draw[arrow] (cal.north) |- (tgtcap.west);
+
+\begin{scope}[on background layer]
+\node[group, fit=(cal)(tgtcap)(fit), inner ysep=13pt] (offbox) {};
+\end{scope}
+\node[grouplabel, anchor=south west, yshift=1pt] at (offbox.north west) {Offline calibration \ (language models frozen)};
+
+% ---------- Online handoff (bottom row) ----------
+\node[stage, fill=ptcyan!15, below=2.0cm of cal.south west, anchor=north west] (prompt)
+      {Prompt \&\\source cache};
+\node[op, right=of prompt] (transport) {Byte-span\\transport};
+\node[learned, right=of transport] (map) {Apply $W$};
+\node[op, right=of map] (reapply) {Reapply\\receiver RoPE};
+\node[op, right=of reapply] (inject) {Inject \&\\1 bootstrap};
+\node[frozen, right=of inject] (decode) {Receiver LM\\decode};
+
+\draw[arrow] (prompt) -- (transport);
+\draw[arrow] (transport) -- (map);
+\draw[arrow] (map) -- (reapply);
+\draw[arrow] (reapply) -- (inject);
+\draw[arrow] (inject) -- (decode);
+\draw[arrow, ptgreen] (decode.east) -- ++(0.8,0) node[note, right, text=ptgreen!60!black] {continuation};
+
+\begin{scope}[on background layer]
+\node[group, fit=(prompt)(decode), inner ysep=13pt] (onbox) {};
+\end{scope}
+\node[grouplabel, anchor=south west, yshift=1pt] at (onbox.north west) {Online handoff \ (no prompt-length prefill)};
+
+% ---------- Offline -> online: the fitted map ----------
+\draw[dashedarrow, ptgreen!70!black] (fit.south) .. controls +(0,-0.9) and +(0,0.9) .. (map.north)
+      node[note, midway, left, text=ptgreen!55!black] {$W$};
+
+\end{tikzpicture}

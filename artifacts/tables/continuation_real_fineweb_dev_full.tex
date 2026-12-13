@@ -1,0 +1,22 @@
+\begin{table}[t]\centering\small
+\begin{tabular}{llllllllll}
+\toprule
+Direction & tokens & n & native & KVPort & cold & recovery & $\Delta$NLL vs native & worse than cold & recovery (stored) \\
+\midrule
+Qwen$\to$Llama & 1-1 & 100 & 1.97 & 2.35 & 6.84 & 0.92 [0.86, 0.97] & 0.37 [0.15, 0.65] & 0.04 & 0.27 \\
+Qwen$\to$Llama & 2-16 & 100 & 1.96 & 2.26 & 3.64 & 0.82 [0.79, 0.85] & 0.30 [0.24, 0.37] & 0.01 & 0.51 \\
+Qwen$\to$Llama & 17-32 & 99 & 1.96 & 2.22 & 2.70 & 0.64 [0.57, 0.71] & 0.26 [0.20, 0.33] & 0.09 & 0.47 \\
+Qwen$\to$Llama & 33-64 & 98 & 2.00 & 2.24 & 2.40 & 0.38 [0.23, 0.50] & 0.25 [0.19, 0.30] & 0.24 & 0.27 \\
+Qwen$\to$Llama & 65-128 & 94 & 2.03 & 2.25 & 2.28 & 0.09 [-0.17, 0.28] & 0.23 [0.18, 0.28] & 0.29 & -0.02 \\
+Qwen$\to$Llama & 129-256 & 89 & 2.09 & 2.35 & 2.23 & -0.91 [-1.46, -0.46] & 0.26 [0.20, 0.33] & 0.64 & -0.95 \\
+Llama$\to$Qwen & 1-1 & 100 & 1.85 & 2.68 & 6.17 & 0.81 [0.73, 0.88] & 0.83 [0.48, 1.23] & 0.06 & 0.81 \\
+Llama$\to$Qwen & 2-16 & 100 & 1.93 & 2.88 & 3.65 & 0.45 [0.33, 0.55] & 0.95 [0.77, 1.15] & 0.17 & 0.45 \\
+Llama$\to$Qwen & 17-32 & 100 & 2.00 & 3.03 & 2.77 & -0.34 [-0.68, -0.07] & 1.03 [0.82, 1.25] & 0.49 & -0.34 \\
+Llama$\to$Qwen & 33-64 & 99 & 2.05 & 3.07 & 2.42 & -1.78 [-2.76, -1.10] & 1.02 [0.81, 1.26] & 0.69 & -1.78 \\
+Llama$\to$Qwen & 65-128 & 97 & 1.98 & 2.92 & 2.21 & -3.03 [-4.52, -1.94] & 0.94 [0.74, 1.16] & 0.75 & -3.03 \\
+Llama$\to$Qwen & 129-256 & 92 & 2.05 & 2.95 & 2.18 & -6.10 [-8.68, -4.26] & 0.90 [0.70, 1.13] & 0.88 & -6.10 \\
+\bottomrule
+\end{tabular}
+\caption{Teacher-forced NLL by token window after the handoff, scored on real document text (FineWeb-Edu dev) Windows are disjoint; window 1 is the one-token probe. KVPort uses matched source coverage; the last column is the stored-capture geometry.}
+\label{tab:continuation-real-fineweb-dev-full}
+\end{table}

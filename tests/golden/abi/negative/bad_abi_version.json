@@ -1,0 +1,21 @@
+{
+  "abi_version": "v9",
+  "kv_shape": [2, 2, 1, 2, 4, 8],
+  "kv_dtype": "bfloat16",
+  "layout": "BHTD",
+  "role_axis": 1,
+  "rope_applied": true,
+  "capture_point": "post_rope",
+  "model_revision": "toyrev01",
+  "tokenizer_revision": "toyrev01",
+  "manifest_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "invariants": [
+    {"id": "I1_layout_bhtd", "assert": "BHTD", "tolerance": null},
+    {"id": "I2_role_axis", "assert": "0=K 1=V", "tolerance": null},
+    {"id": "I3_dtype_bf16", "assert": "bf16", "tolerance": null},
+    {"id": "I4_finite", "assert": "finite", "tolerance": null},
+    {"id": "I5_rope_flag", "assert": "rope flag", "tolerance": null},
+    {"id": "I6_grid_alignment", "assert": "grid", "tolerance": null},
+    {"id": "I7_checksum", "assert": "checksum", "tolerance": null}
+  ]
+}

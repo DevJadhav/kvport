@@ -1,0 +1,54 @@
+{
+  "config": {
+    "calibration_stride": 4,
+    "checkpoints": "post_trained",
+    "hellaswag_n": 2000,
+    "k": 12,
+    "k_sweep": [
+      1,
+      12,
+      "all"
+    ],
+    "ridge_lambda": 0.01,
+    "rope_policy": "strip_apply",
+    "source": "qwen3_8b",
+    "target": "qwen3_32b",
+    "target_seq_len": 1024,
+    "train_docs": 500,
+    "transport": "endpoint"
+  },
+  "config_sha256": "fcf066a586d62adcad910249e9570a39a970114875eeeef0c0d67b70d0ac9e65",
+  "corpora": {
+    "fineweb_edu": {
+      "repo_id": "HuggingFaceFW/fineweb-edu",
+      "revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9"
+    },
+    "hellaswag": {
+      "repo_id": "Rowan/hellaswag",
+      "revision": "218ec52e09a7e7462a5400043bb9a69a41d06b76"
+    },
+    "wikitext2": {
+      "repo_id": "Salesforce/wikitext",
+      "revision": "b08601e04326c79dfdd32d625aee71d232d685c3"
+    }
+  },
+  "h1_acceptance": {
+    "hellaswag_retention_abs_tol_pp": 2.5,
+    "hellaswag_retention_paper": 0.952,
+    "prefix_ppl_ratio_paper": 1.175,
+    "prefix_ppl_ratio_rel_tol": 0.05
+  },
+  "hypotheses_sha256": "2a551dc70b7080aa824b7ed1fc8367f15bd7cea1a22da2e6ec4af94434a5844d",
+  "manifest_sha256": "ec87dcea541d6c2832d4a331593345e044075bfa0b064afae9d73164edad1365",
+  "models": {
+    "qwen3_32b": {
+      "repo_id": "Qwen/Qwen3-32B",
+      "revision": "9216db5781bf21249d130ec9da846c4624c16137"
+    },
+    "qwen3_8b": {
+      "repo_id": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218"
+    }
+  },
+  "numerics_sha256": "4d5311de2167f8fb2d6f02d8db36aa75f9b419ac520e61344b85e5c3703dc230"
+}

@@ -1,0 +1,2 @@
+def foo(x):
+    return {k: v for k, v in x.items() if v}

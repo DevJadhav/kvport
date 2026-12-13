@@ -1,0 +1,8 @@
+slices:
+  digits: 100
+  code: 100
+  multilingual_multibyte: 100
+  whitespace_punct: 100
+  boundary_heavy: 100
+boundary_heavy_definition: top_decile_split_merged_crossing
+source: constructed

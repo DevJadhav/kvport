@@ -1,0 +1,24 @@
+# Exact HF id verified 2026-08-25. Live AutoConfig at this SHA: 34 layers, YaRN.
+repo_id: mistralai/Ministral-3-8B-Base-2512
+revision: "d4883f9b36aa2e5d775730d3fdba3d30de51a8ef"
+tokenizer_repo_id: mistralai/Ministral-3-8B-Base-2512
+tokenizer_revision: "d4883f9b36aa2e5d775730d3fdba3d30de51a8ef"
+dtype: bfloat16
+attention_backend: eager
+expected_layers: 34
+expected_kv_heads: 8
+expected_query_heads: 32
+expected_head_dim: 128
+expected_hidden_size: 4096
+expected_rope_theta: 1000000.0
+rope_scaling:
+  rope_type: yarn
+  factor: 16.0
+  original_max_position_embeddings: 16384
+  beta_fast: 32.0
+  beta_slow: 1.0
+  mscale: 1.0
+qk_norm: false
+adds_bos: true
+capture_point: post_rope
+text_decoder_only: true

@@ -1,0 +1,16 @@
+repo_id: Qwen/Qwen3-8B
+revision: "b968826d9c46dd6066d109eabc6255188de91218"
+tokenizer_repo_id: Qwen/Qwen3-8B
+tokenizer_revision: "b968826d9c46dd6066d109eabc6255188de91218"
+dtype: bfloat16
+attention_backend: eager
+expected_layers: 36
+expected_kv_heads: 8
+expected_query_heads: 32
+expected_head_dim: 128
+expected_hidden_size: 4096
+expected_rope_theta: 1000000.0
+rope_scaling: null
+qk_norm: true
+adds_bos: false
+capture_point: post_qk_norm_post_rope

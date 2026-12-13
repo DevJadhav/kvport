@@ -1,0 +1,6 @@
+The history of natural language processing is older than the digital computer.
+In 2024 a committee published a 128-page addendum covering café, naïve, and vis-à-vis.
+Whitespace     and punctuation: {a: 1, b: 2}; code = foo_bar().
+Digits 0123456789 appear in isolation and in runs like 42 and 1000000.
+def fib(n):
+    return n if n < 2 else fib(n - 1) + fib(n - 2)

@@ -1,0 +1,28 @@
+{
+  "bundles": {
+    "llama31_8b_to_qwen3_8b_base": {
+      "sha256": "d1f3fec4b7eb8f70709ee27f6ace4b5cd52fb845f1a5752ad2fbcbda779ec724",
+      "stem": "llama31_8b_to_qwen3_8b_base__endpoint__k12"
+    },
+    "qwen3_8b_base_to_llama31_8b": {
+      "sha256": "9d63cc3fb61769383951ac9b66414151416455ad2951e7a0af32282af8d2691c",
+      "stem": "qwen3_8b_base_to_llama31_8b__endpoint__k12"
+    }
+  },
+  "candidate_sha": "0db53d40c19fcb1e46427031085b086bd7dcf3f1be6049b2eea72f4a431e39c8",
+  "directions": [
+    "llama31_8b_to_qwen3_8b_base",
+    "qwen3_8b_base_to_llama31_8b"
+  ],
+  "g5_report_sha256": "26db94349eaa48a06231acaf9be0a1b136112ba155af07538f485d4e2d0dc9d9",
+  "g6_decision": "freeze_ridge_no_nonlinear_improvement",
+  "g6_report_sha256": "ffb7ca10e6e5301b8134adff4c79fde6dcf0f57eb3e4db57c5eaf58be9e17ece",
+  "gate": "G6",
+  "k": 12,
+  "mapper": "ridge",
+  "note": "Stage 8 / G6: residual MLP on the qwen3_8b_base->llama31_8b layer 2-9 band did not beat the ridge (Wilcoxon p=0.575). Frozen mapper = k=12 endpoint ridge both directions. G5 PASS: recovery 0.348 / 0.753.",
+  "signed_at": "2026-08-28T16:48:43.338877+00:00",
+  "status": "SIGNED",
+  "transport": "endpoint",
+  "w6_scope": "band"
+}

@@ -1,0 +1,74 @@
+{
+  "g4_pass": true,
+  "n_gap": 400,
+  "mean_kl": 4.616399138271809,
+  "w6_launched": true,
+  "g5_directions": [
+    {
+      "direction": "qwen3_8b_base_to_llama31_8b",
+      "n": 100,
+      "recovery": 0.34815772470556466,
+      "kl_reduction_ci_low": 0.5947022203677333,
+      "mean_kl_reduction": 1.3079538530576975,
+      "frac_cand_gt_floor": 0.36,
+      "nll_cand": 5.504498307658359,
+      "nll_floor": 6.812452160716057,
+      "nll_ceil": 1.9733033027296187
+    },
+    {
+      "direction": "llama31_8b_to_qwen3_8b_base",
+      "n": 100,
+      "recovery": 0.7527685320067253,
+      "kl_reduction_ci_low": 2.908900971310213,
+      "mean_kl_reduction": 3.4751304444437845,
+      "frac_cand_gt_floor": 0.06,
+      "nll_cand": 2.690665098899044,
+      "nll_floor": 6.165795543342829,
+      "nll_ceil": 1.8514760462482809
+    }
+  ],
+  "control_directions": [
+    {
+      "direction": "qwen3_8b_base_to_qwen3_8b_base",
+      "n": 100,
+      "recovery": 0.9988075557823128,
+      "kl_reduction_ci_low": 3.671488439945802,
+      "mean_kl_reduction": 4.3139264087459015,
+      "frac_cand_gt_floor": 0.06,
+      "nll_cand": 1.8518691345969274,
+      "nll_floor": 6.165795543342829,
+      "nll_ceil": 1.8514760462482809
+    },
+    {
+      "direction": "llama31_8b_to_llama31_8b",
+      "n": 100,
+      "recovery": 1.0102648016008688,
+      "kl_reduction_ci_low": 4.196432989807342,
+      "mean_kl_reduction": 4.840146941120911,
+      "frac_cand_gt_floor": 0.02,
+      "nll_cand": 1.9723052195951458,
+      "nll_floor": 6.812452160716057,
+      "nll_ceil": 1.9733033027296187
+    }
+  ],
+  "g6_status": "FAIL",
+  "g6_directions": [
+    {
+      "direction": "qwen3_8b_base_to_llama31_8b",
+      "n_mlp": 100,
+      "ridge_recovery": 0.34815772470556466,
+      "ridge_ppl": 245.79511121601303,
+      "mlp_recovery": 0.35040087373432643,
+      "mlp_ppl": 239.6811100384949,
+      "ppl_regression": -0.024874380728203107,
+      "wilcoxon_p": 0.5751746153622864,
+      "mlp_significant": false
+    },
+    {
+      "direction": "llama31_8b_to_qwen3_8b_base",
+      "n_mlp": 0,
+      "ridge_recovery": 0.7527685320067253,
+      "ridge_ppl": 14.741477200927458
+    }
+  ]
+}

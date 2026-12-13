@@ -1,0 +1,12 @@
+source: qwen3_8b
+target: qwen3_32b
+k: 12
+k_sweep: [1, 12, all]
+ridge_lambda: 0.01
+transport: endpoint
+rope_policy: strip_apply
+train_docs: 500
+target_seq_len: 1024
+calibration_stride: 4
+hellaswag_n: 2000
+checkpoints: post_trained

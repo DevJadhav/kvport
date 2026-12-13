@@ -1,0 +1,59 @@
+# GPU budget per pipeline stage. Invariant: gpus_per_container * max_containers <= project_gpu_cap.
+# The lease in modal/controller.py additionally permits only one active GPU stage.
+# `breadth` (a third model family) is budgeted but has no implementation.
+
+project_gpu_cap: 10
+heartbeat_s: 60
+stale_lease_s: 600
+
+waves:
+  cpu_ci:
+    purpose: specs_manifests_cpu_tests
+    gpu_type: null
+    gpus_per_container: 0
+    max_containers: 0
+  injection_oracle:
+    purpose: self_cache_oracles_rope_bos
+    gpu_type: A100-80GB
+    gpus_per_container: 1
+    max_containers: 2
+  within_family:
+    purpose: qwen3_8b_to_32b_reproduction
+    gpu_type: A100-80GB
+    gpus_per_container: 2
+    max_containers: 3
+  capture:
+    purpose: cross_family_capture
+    gpu_type: A100-80GB
+    gpus_per_container: 1
+    max_containers: 10
+  ridge_checks:
+    purpose: ridge_sufficient_statistics
+    gpu_type: A100-80GB
+    gpus_per_container: 1
+    max_containers: 1
+  cross_family:
+    purpose: controls_and_core_ridge_grid
+    gpu_type: A100-80GB
+    gpus_per_container: 1
+    max_containers: 10
+  residual_mlp:
+    purpose: conditional_mlp_and_extended
+    gpu_type: A100-80GB
+    gpus_per_container: 1
+    max_containers: 10
+  breadth:
+    purpose: breadth_third_family
+    gpu_type: A100-80GB
+    gpus_per_container: 1
+    max_containers: 10
+  frozen_eval:
+    purpose: frozen_one_shot_evaluation
+    gpu_type: A100-80GB
+    gpus_per_container: 1
+    max_containers: 10
+  systems:
+    purpose: latency_memory_cleanroom
+    gpu_type: H100
+    gpus_per_container: 1
+    max_containers: 2

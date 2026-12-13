@@ -1,0 +1,27 @@
+# Residual MLP on receiver layers 8-15 (``run_residual_mlp.py --experiment band_8_15``).
+experiment: band_8_15
+transport: endpoint
+k: 12
+mapper: residual_mlp
+hidden: [1024, 1024]
+lr: 1.0e-3
+epochs: 20
+batch_size: 4096
+seeds: [0, 1, 2]
+beta: 0.0
+gamma: 0.0
+loss: mse_only
+scope: band
+band_layers: [8, 9, 10, 11, 12, 13, 14, 15]
+directions:
+  - qwen3_8b_base_to_llama31_8b
+  - llama31_8b_to_qwen3_8b_base
+volume: mlp_bundles_w6b  # directory name on the features volume
+train_fit: train_minus_audit
+audit_docs: 50
+gather: gathered_kv_zero_fill  # must match parent ridge; do not rewire apply_transport
+acceptance:
+  per_direction: true
+  wilcoxon_alpha_bonferroni: 0.025
+  max_ppl_regression: 0.02
+  remount_test: false

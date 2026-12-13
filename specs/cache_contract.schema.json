@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kvport.dev/specs/cache_contract.schema.json",
+  "title": "KVPort CanonicalCache ABI v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "abi_version",
+    "kv_shape",
+    "kv_dtype",
+    "layout",
+    "role_axis",
+    "rope_applied",
+    "capture_point",
+    "model_revision",
+    "tokenizer_revision",
+    "manifest_hash",
+    "invariants"
+  ],
+  "properties": {
+    "abi_version": { "const": "v0.1" },
+    "kv_shape": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": { "type": "integer", "minimum": 1 },
+      "description": "[L, 2, B, H_kv, T, D] joint cache"
+    },
+    "kv_dtype": { "const": "bfloat16" },
+    "layout": { "const": "BHTD" },
+    "role_axis": {
+      "type": "integer",
+      "const": 1,
+      "description": "axis 1 of the joint tensor: 0=K, 1=V"
+    },
+    "rope_applied": { "type": "boolean" },
+    "capture_point": {
+      "type": "string",
+      "enum": ["post_rope", "post_qk_norm_post_rope"]
+    },
+    "model_revision": { "type": "string", "minLength": 7 },
+    "tokenizer_revision": { "type": "string", "minLength": 7 },
+    "manifest_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "invariants": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "assert", "tolerance"],
+        "properties": {
+          "id": { "type": "string" },
+          "assert": { "type": "string" },
+          "tolerance": { "type": ["number", "null"] }
+        }
+      }
+    }
+  }
+}

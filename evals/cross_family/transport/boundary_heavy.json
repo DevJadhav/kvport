@@ -1,0 +1,10 @@
+{
+  "definition": "top_decile_split_merged_crossing",
+  "frac": 0.1,
+  "ids": [
+    "stress-whitespace_punct-0",
+    "stress-multilingual_multibyte-0"
+  ],
+  "ids_hash": "4cd92212318e87456caf2b305dff60003aee0b87875d1faf9cd04a36608e58fe",
+  "n": 2
+}

@@ -1,0 +1,21 @@
+% recovery vs transplanted prefix length (stored captures, 100 dev docs),
+% split by whether the stored 1024-token source cache covers the prefix
+% needs: \usepackage{pgfplots}\pgfplotsset{compat=1.18}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.66\linewidth, height=4.2cm,
+  xlabel={transplanted prefix length (receiver tokens)},
+  ylabel={suffix-NLL\\recovery}, ylabel style={align=center},
+  legend style={draw=none, font=\footnotesize, at={(1.03,0.5)}, anchor=west},
+  legend columns=1, legend cell align=left, ymin=-0.1, ymax=1.08, xmin=0, xmax=1040,
+]
+\addplot[mark=*, thick, blue!70!black] coordinates {(32,0.963) (128,0.956) (256,0.947) (512,0.975) (768,0.916) (850,0.908) (900,0.933) (950,0.948) (1000,0.730) (1015,0.415) (1023,0.270)};
+\addlegendentry{Qwen$\rightarrow$Llama, all documents}
+\addplot[mark=o, thick, dashed, blue!70!black] coordinates {(32,0.963) (128,0.956) (256,0.947) (512,0.975) (768,0.916) (850,0.908) (900,0.933) (950,0.974) (1000,0.912) (1015,0.964) (1023,0.971)};
+\addlegendentry{Qwen$\rightarrow$Llama, source covers prefix}
+\addplot[mark=x, only marks, thick, blue!70!black] coordinates {(950,0.261) (1000,0.298) (1015,-0.041) (1023,0.134)};
+\addlegendentry{Qwen$\rightarrow$Llama, source truncated}
+\addplot[mark=square*, thick, red!75!black] coordinates {(32,0.810) (128,0.815) (256,0.783) (512,0.874) (768,0.814) (850,0.849) (900,0.809) (950,0.779) (1000,0.795) (1015,0.882) (1023,0.805)};
+\addlegendentry{Llama$\rightarrow$Qwen}
+\end{axis}
+\end{tikzpicture}

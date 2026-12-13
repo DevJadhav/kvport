@@ -1,0 +1,6 @@
+kind: lowrank
+top_k: 8
+ridge_lambda: 0.01
+transport: endpoint
+rope_policy: strip_apply
+rank: 64

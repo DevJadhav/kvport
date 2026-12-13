@@ -1,0 +1,22 @@
+{
+  "boundary_heavy_hash": "4cd92212318e87456caf2b305dff60003aee0b87875d1faf9cd04a36608e58fe",
+  "directions": [
+    "qwen3_8b_base_to_llama31_8b",
+    "llama31_8b_to_qwen3_8b_base"
+  ],
+  "files": [
+    "qwen3_8b_base_to_llama31_8b.json",
+    "llama31_8b_to_qwen3_8b_base.json",
+    "boundary_heavy.json"
+  ],
+  "gpu": 0,
+  "index_sha256": "0ee5fd41c160f453c30ea87830619a14dd7a3e4c51ccd85d39f87a504c781c2c",
+  "modes": [
+    "endpoint",
+    "strict_prefix",
+    "overlap",
+    "index_aligned"
+  ],
+  "n_docs": 21,
+  "task": "T122"
+}

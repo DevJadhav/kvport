@@ -1,0 +1,6 @@
+repo_id: Rowan/hellaswag
+revision: "218ec52e09a7e7462a5400043bb9a69a41d06b76"
+subset_size: 1000
+reproduction_subset_size: 2000
+metric: acc_norm
+completion_mode: true

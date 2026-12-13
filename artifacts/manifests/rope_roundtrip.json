@@ -1,0 +1,8 @@
+{
+  "note": "extracted-key G2 rows filled by W1",
+  "toy_cpu": {
+    "max_abs": 4.76837158203125e-07,
+    "max_rel": 8.038584928726777e-05,
+    "mean_rel": 7.465419571417442e-08
+  }
+}

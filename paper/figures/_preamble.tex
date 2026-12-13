@@ -1,0 +1,28 @@
+% Shared TikZ styling for KVPort figures.
+% Caller must already have loaded: xcolor (with dvipsnames), amsmath.
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric, fit, calc, backgrounds}
+
+% Paul Tol bright palette
+\definecolor{ptblue}{HTML}{4477AA}
+\definecolor{ptcyan}{HTML}{66CCEE}
+\definecolor{ptgreen}{HTML}{228833}
+\definecolor{ptyellow}{HTML}{CCBB44}
+\definecolor{ptred}{HTML}{EE6677}
+\definecolor{ptpurple}{HTML}{AA3377}
+\definecolor{ptgrey}{HTML}{BBBBBB}
+
+\tikzset{
+  stage/.style={rectangle, draw, rounded corners=3pt, thick,
+    minimum width=1.9cm, minimum height=0.8cm, align=center,
+    font=\footnotesize\sffamily},
+  frozen/.style={stage, fill=ptgrey!25, draw=ptgrey!80!black},
+  learned/.style={stage, fill=ptgreen!18, draw=ptgreen!70!black, line width=1pt},
+  op/.style={stage, fill=ptblue!12, draw=ptblue!70!black},
+  arrow/.style={-{Stealth[length=5pt]}, thick},
+  thinarrow/.style={-{Stealth[length=4pt]}, semithick},
+  dashedarrow/.style={-{Stealth[length=5pt]}, thick, dashed},
+  grouplabel/.style={font=\footnotesize\sffamily\bfseries, text=gray!55!black},
+  group/.style={draw=gray!45, dashed, rounded corners=5pt, inner sep=9pt},
+  note/.style={font=\scriptsize\sffamily, text=gray!65!black, align=center},
+}

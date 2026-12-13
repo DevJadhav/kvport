@@ -1,0 +1,7 @@
+repo_id: Salesforce/wikitext
+subset: wikitext-2-raw-v1
+revision: "b08601e04326c79dfdd32d625aee71d232d685c3"
+chunks: 200
+chunk_tokens: 2048
+prefix_tokens: 1024
+score_from: 1024

@@ -1,0 +1,13 @@
+source: qwen3_8b_base
+target: llama31_8b
+train_docs: 500
+selection_docs: 100
+dev_docs: 100
+test_docs: 256
+stress_per_slice: 100
+target_seq_len: 1024
+calibration_stride: 4
+split_seed: 20260825
+truncate_by: receiver_tokens
+byte_consistent_source: true
+hellaswag_near_duplicate_exclusion: true

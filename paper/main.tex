@@ -1,0 +1,285 @@
+\documentclass{article}
+\usepackage[dblblindworkshop, final]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{pgfplots}
+
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\input{figures/_preamble}
+
+\title{KVPort: Zero-Prefill Cross-Family KV Cache Transfer Across Tokenizers Without Receiver Prefill}
+\workshoptitle{SLMs for Agentic Systems, Paris, France, 2026}
+
+\author {%
+Lan Chu\\ University of Amsterdam \\ Amsterdam, the Netherlands \\
+\And Dev Jadhav\\ ING \\ Amsterdam, the Netherlands \\
+\And Robert Jan Sokolewicz\\ AI-stories \\ The Hague, the Netherlands \\ \texttt{robert@ai-stories.io}
+}
+
+\begin{document}
+	\maketitle
+
+	\begin{abstract}
+		Routing requests between language models forces the receiver model to rebuild
+		its key-value (KV) cache with a full prefill. Heo et al. showed that a linear map can
+		transfer KV caches between language models of the same family. We introduce KVPort,
+		which extends cache transfer across families whose tokenizers differ. KVPort aligns tokens
+		by their UTF-8 byte spans, converts rotary position embeddings from the source's frame to the
+		receiver's, and maps each key and value between models with
+		a per-head ridge regression. Across Qwen3-8B and Llama-3.1-8B, which have matching KV head layouts, KVPort recovers 96\% and 83\% of the prefill quality in the two directions on a next-token probe and keeps 90\% and 84\% of the receiver's HellaSwag accuracy, while skipping receiver prefill. Over 256 generated tokens the transplanted cache costs a constant 0.3 to 1.0 nats per token, without compounding, and toward Llama its free-running generations stay within 0.03 embedding similarity of native prefill's (0.66 vs. 0.69). The measured time-to-first-token breaks even at about 1.5k tokens and is 1.7$\times$ smaller at 4k tokens.
+	\end{abstract}
+
+	\section{Introduction}
+	LLM inference has two phases: prefill, which processes the prompt in parallel and stores the key and value representations of every layer in the KV cache, and decode, which reuses that cache. Long-running agentic workloads accumulate conversation history, retrieved documents, tool outputs, and reasoning, so prefill over this context is expensive, particularly for larger models. Prefix caching cuts prefill cost, but only within one model and tokenizer. Production systems route between models for cost and capability, and a mid-task switch forces the receiver to re-prefill the whole history, which can erase the benefit of routing.
+
+	This motivates a natural question: can we reuse the KV cache of one model and 
+	apply it to another model, instead of prefilling again?   \citet{heo2026} demonstrated that within a single model family and shared tokenizer, per-head ridge regression can rebuild the receiver cache and skip prefill. Whether this approach survives a change of tokenizer and architecture across distinct families is an open question.
+
+Three things change across families: the tokenizer, so source token $i$ and receiver token $i$ cover different text; the RoPE schedule; and the KV space. KVPort handles each in turn. Byte-span transport pairs every receiver token with the source token that has read the same text, RoPE strip-and-reapply moves keys into the receiver's rotary frame, and a per-head ridge map \citep{heo2026} maps the content. We make three contributions:
+\begin{itemize}
+	\setlength{\itemsep}{1pt}
+	\item \textbf{Byte-span transport.} A causal token alignment that needs no shared vocabulary or token boundaries. It improves $R^2$ of the cross-family map from $0.12$ under index alignment to $0.65$ (Section~\ref{sec:method}).
+	\item \textbf{Cross-family transfer.} Between Qwen3-8B and Llama-3.1-8B, KVPort recovers $96\%$ and $83\%$ of the next-token prefill quality on a sealed test split, and needs both parts of the RoPE correction (Section~\ref{sec:results-cross-family}).
+	\item \textbf{Multi-token generation.} Over $256$ tokens the transplanted cache costs a constant $0.3$ (toward Llama) and $0.8$--$1.0$ (toward Qwen) nats per token, keeps $90\%$ and $84\%$ of HellaSwag accuracy, and improves latency over standard re-prefill from context windows larger than about 1.5k tokens (Sections~\ref{sec:multitoken} and~\ref{sec:latency}).
+\end{itemize}
+Code, fitted maps and evaluation scripts are available at \url{https://github.com/DevJadhav/kvport}.
+
+	\section{KVPort}
+	\label{sec:method}
+
+	KVPort has an offline and an online stage (Figure~\ref{fig:pipeline}). Offline, we prefill a calibration corpus through both models and fit one ridge regression per KV head. Online, we pass a live source cache through the map and inject the result into the receiver.
+	\begin{figure}[t]
+		\centering
+		\resizebox{\linewidth}{!}{\input{figures/fig_pipeline}}
+		\caption{KVPort pipeline. Offline calibration fits the per-head ridge map $W$
+		with both models frozen. Online handoff transplants a source cache into the
+		receiver with no prompt-length prefill.}
+		\label{fig:pipeline}
+	\end{figure}
+	\paragraph{Byte-span token transport.}
+\label{sec:token_transport}
+	Different tokenizers split the same text into different tokens, so source token $i$ and receiver token $i$ cover different text. For example, a $1022$-token Llama prefix averages $1043$ Qwen tokens in our datasets, so pairing tokens by index drifts by $21$ positions by the end of the prefix. KVPort instead pairs tokens by where they end in the UTF-8 bytes of the shared text (see also Figure~\ref{fig:transport}). Let receiver token $j$ end at byte $d_j$ and source token $i$ end at byte $b_i$. Endpoint transport gives receiver row $j$ the KV state of the last source token that closes at or before $d_j$:
+	\begin{equation}
+		i^\ast(j) \;=\; \max\,\{\, i : b_i \le d_j \,\}.
+	\end{equation}
+	This rule preserves causality since no receiver row receives information from bytes beyond its own end. Causality also keeps the evaluation honest: a transplanted cache cannot encode the token we score it on.
+
+	\begin{figure}[t]
+		\centering
+		\input{figures/fig_transport}
+		\caption{Endpoint transport on real Qwen3 and Llama-3.1 tokenizations of ``\texttt{\textvisiblespace in 1998.}'' Box widths are each model's own tokens; each receiver box shows the source token whose KV state it receives. (a)~Llama's \texttt{199} receives Qwen's second \texttt{9}, which ends at the same byte, so Llama reads \texttt{\textvisiblespace in\textvisiblespace 98.} (b)~Qwen's \texttt{1} and \texttt{9} find no closed Llama token and reuse the previous one, so Qwen reads \texttt{\textvisiblespace in\textvisiblespace\textvisiblespace\textvisiblespace 1998.}}
+		\label{fig:transport}
+	\end{figure}
+
+	When the receiver token is coarser we select the source token that ends with it and skip the source rows inside its span; their content still reaches the receiver through the selected row, which attended to them. On the other hand, when the receiver token is finer, no source token has closed yet, so the receiver row reuses the previous source row (Figure~\ref{fig:transport}b). Several receiver rows then share one source row and miss the bytes of the open source token until it closes.
+
+On $100$ FineWeb-Edu dev documents, $99.998\%$ of Llama tokens end on a Qwen token boundary and $97.97\%$ of Qwen tokens end on a Llama one, with at most $5$ bytes of lag. The largest discrepancy occurs in digit strings, where Llama groups up to three digits per token and Qwen splits every digit, so toward Qwen $65\%$ of digit rows repeat the previous Llama token. Digits are only $0.93\%$ of FineWeb-Edu bytes but account for $97\%$ of these repeated rows, and on synthetic digit-heavy prompts the transplanted cache predicts worse than no cache toward Qwen. 
+
+      \begin{table}[t]
+              \centering
+              \small
+              \begin{tabular}{lcc}
+                      \toprule Rule & Keys $R^2$ & Values $R^2$ \\
+                      \midrule endpoint & $0.650$ {$\pm0.059$} & $0.419$ {$\pm0.078$} \\
+                      index & $0.121$ {$\pm0.048$} & $0.040$ {$\pm0.066$} \\
+                      none & $0.085$ {$\pm0.045$} & $0.047$ {$\pm0.056$} \\
+                      \bottomrule
+              \end{tabular}
+              \caption{Validation $R^2$ of the Qwen$\to$Llama map ($k{=}12$) by transport rule; $\pm$ is the standard deviation over layers.}
+              \label{tab:transport}
+      \end{table}
+
+	\paragraph{Source coverage.}
+	Endpoint transport needs a source cache that reaches the receiver prefix's last byte. If the source cache stops earlier, every receiver row past its end maps to the final source token, and the tail of the receiver cache repeats one stale state. KVPort therefore cuts the source cache at a byte offset, the end of the receiver prefix, and never at a fixed token count\footnote{We evaluated the sealed test split twice: once before and once after fixing an error in how the source cache was truncated. The fix changed nothing else, and Llama$\to$Qwen, which the error did not affect, gave the same recovery both times.}.
+	\paragraph{RoPE strip-and-reapply.}
+    Each key in the KV cache carries its position as a rotary phase \citep{su2024roformer}. RoPE rotates queries and keys by an angle that depends on the token's absolute position and the model's frequency base $\theta$. A key $k$ at position $p$ stores
+	$k=R_{s}(p)\,\bar{k}$, a rotation of the position-free content vector $\bar{k}$. The receiver
+	needs a different phase for two reasons. It assigns the token a new position after
+	retokenization, and it uses a different frequency base and schedule: Qwen3 sets
+	$\theta = 10^{6}$ with no scaling, Llama-3.1 sets $\theta = 5 \times 10^{5}$
+	with an NTK-style low-frequency correction. Passing rotated source keys to the
+	receiver injects both errors into every attention score.
+
+	KVPort removes the source phase before the map and applies the receiver phase after
+	it:
+	\begin{equation}
+		k_{r} \;=\; R_{r}(p')\,\big(W_{K}\, R_{s}(p)^{\top} k_{s} + b_{K}\big), \qquad
+		p' \text{ from the receiver token grid.}
+	\end{equation}
+	RoPE acts on keys and queries alone, so KVPort leaves values unrotated.
+	\paragraph{Per-head ridge map with cross-layer selection.} KVPort fits one ridge regression per KV head on RoPE-stripped keys and on values, and each receiver layer $t$ draws on the $12$ source layers with the highest validation $R^2$. Following \citet{heo2026}, $W=(X^\top X+\lambda I)^{-1}X^\top Y$ with $\lambda=0.01$, and we accumulate Gram matrices in FP64 to keep the inverse stable. For Qwen3-32B this is $8$ heads $\times$ $64$ layers for each of keys and values, $1024$ regressions.
+
+
+	\section{Evaluation}
+	\label{sec:eval} We first reproduce the within-family results of \citet{heo2026} and then test cross-family transfer.
+	\paragraph{Models.}
+	Within-family transfer uses Qwen3-8B~$\to$~Qwen3-32B (shared tokenizer); cross-family transfer uses Qwen3-8B-Base~$\leftrightarrow$~Llama-3.1-8B. All models have 8 KV heads of dimension 128, so the map dimensions match and byte-span transport is the only added step across families.
+	\paragraph{Data.} The FineWeb-Edu corpus is split into train, selection, dev,
+	and test partitions; the ridge regression map is fit on 500 train
+	documents truncated to 1024 tokens with 100 held out for validation. Prefix perplexity
+	uses WikiText-2 with 2048-token chunks; retention uses HellaSwag-2000, screened
+	for contamination by 13-gram matching, which removed one example. Cross-family scoring transplants a $1022$-token prefix of each FineWeb-Edu document \citep{penedo2024fineweb}, with the source cache cut at the prefix's last byte (Section~\ref{sec:token_transport}). We score the next token on the dev ($n{=}100$) and sealed test ($n{=}256$) splits and the following $256$ tokens on dev, and repeat on $100$ WikiText-2 chunks \citep{merity2017pointer} outside the calibration domain. Cross-family task accuracy uses the first $1000$ HellaSwag validation items \citep{zellers2019hellaswag}.
+	\paragraph{Metrics.}
+Fit $R^2$ measures how well the ridge map reconstructs the receiver KV cache on held-out data. Downstream, we compare KVPort with the receiver's own prefill on prefix perplexity (as a ratio) and HellaSwag accuracy (as retention). Our main metric is \emph{recovery}, the share of the gap between no context and native prefill that KVPort closes: $(\bar L_{\mathrm{cold}} - \bar L_{\mathrm{transfer}}) / (\bar L_{\mathrm{cold}} - \bar L_{\mathrm{prefill}})$, where $\bar L$ is cross-entropy averaged over documents. A recovery of $0$ is no better than no context, and $1$ matches prefill. Intervals are $95\%$ bootstraps over documents. Beyond the first token we report three measures: a cache's \emph{excess NLL} over native prefill on the real continuation, teacher-forced in disjoint token windows; how many tokens a greedy KVPort generation shares with native's before the two diverge; and how close each cache's greedy generation stays to the true continuation, as the cosine similarity of BAAI/bge-m3 embeddings \citep{chen2024bgem3}.
+	
+	\paragraph{Compute.} Everything except the latency measurements runs in bf16 on A100-80GB GPUs on Modal: two for Qwen3-32B, and one for the cross-family runs, which load both 8B models. Latency (Figure~\ref{fig:latency}) is timed on an H100. Gram matrices accumulate in FP64.
+
+	\section{Results}
+	\label{sec:results}
+    
+	\subsection{Injection mechanics}
+	\label{sec:results-g1}
+
+	To test cache injection separately from the learned map, we give each model its own prefix cache, with no KVPort transform, run one token on top of it, and compare the logits with ordinary prefill. On $1000$ prompts per model, injection stays close to prefill for both Qwen3-8B-Base and Llama-3.1-8B. In fp32 the largest logit difference is about $4.4\times10^{-5}$, and in bf16 the mean KL divergence is about $1.9\times10^{-3}$, both below thresholds we set before running the test ($10^{-3}$ and $5\times10^{-3}$). Injection therefore matches prefill up to floating-point rounding.
+
+	\subsection{Within-family reproduction}
+	\label{sec:results-g3}
+
+	KVPort reproduces the within-family results from \citet{heo2026}.
+	At $k{=}12$ the mapped prefix-perplexity ratio is $1.155$ (95\% bootstrap CI $[1.146, 1.164]$) against the reference point
+	$1.175$, inside the frozen $\pm5\%$ relative band, and HellaSwag-2000 retention
+	is $0.928$ against $0.952$ (native Qwen3-32B: prefix-PPL $6.763$, HellaSwag-2000 acc\_norm $0.601$). The $k$-sweep is best at $k{=}12$: prefix-PPL ratio $1.155$ (vs.\ $1.354$ for $k{=}1$ and $1.446$ for $k{=}\text{all}$), HellaSwag-2000 acc\_norm $0.558$ (vs.\ $0.541$ for $k{=}\text{all}$), and $R^{2}=0.67$.
+
+	\subsection{Cross-family transfer}
+	\label{sec:results-cross-family}
+
+	Cross-family transfer needs byte-span transport and, with it, recovers most of the prefill quality in both directions.
+
+	\paragraph{Byte-span transport is necessary.}
+	With endpoint transport the Qwen$\to$Llama map reaches a key $R^2$ of $0.650$ and a value $R^2$ of $0.419$ (Table~\ref{tab:transport}). Pairing tokens by index instead reaches only $0.121$ for keys and $0.040$ for values. The reverse map fits about as well ($0.614$ and $0.455$). In both directions keys are more linearly predictable than values, as within one family.
+
+	\paragraph{Cross-family transfer recovers most of the prefill quality.}
+	On the sealed test split ($256$ documents per direction), KVPort closes $96\%$ of the gap between no context and re-prefill for Qwen$\to$Llama and $83\%$ for Llama$\to$Qwen (Table~\ref{tab:cross}). Toward Llama, next-token cross-entropy falls from $6.64$ nats without context to $2.15$, against $1.99$ for re-prefill; toward Qwen it falls from $6.34$ to $2.59$, against $1.82$. The dev split gives similar recoveries ($92\%$ and $80\%$), and KVPort's next-token perplexity is $1.2\times$ and $2.2\times$ that of re-prefill. The remaining loss comes from the map, not from the rest of the pipeline: a native cache sent through the same RoPE strip-and-reapply and injection steps recovers $100\%$, and same-family identity maps recover at least $99\%$.
+
+	\begin{table}[t]
+		\centering
+		\small
+		\setlength{\tabcolsep}{5pt}
+		\begin{tabular}{llcccc}
+			\toprule Direction        & split & cold   & KVPort & re-prefill & recovery [95\% CI] \\
+			\midrule Qwen$\to$Llama   & test  & $6.64$ & $2.15$ & $1.99$     & $0.96$ [$0.94$, $0.98$] \\
+			Llama$\to$Qwen            & test  & $6.34$ & $2.59$ & $1.82$     & $0.83$ [$0.79$, $0.87$] \\
+			Qwen$\to$Llama            & dev   & $6.83$ & $2.35$ & $1.97$     & $0.92$ [$0.86$, $0.97$] \\
+			Llama$\to$Qwen            & dev   & $6.17$ & $2.70$ & $1.84$     & $0.80$ [$0.73$, $0.88$] \\
+			Qwen$\to$Qwen (control)   & dev   & $6.17$ & $1.85$ & $1.85$     & $1.00$ \\
+			Llama$\to$Llama (control) & dev   & $6.81$ & $1.97$ & $1.97$     & $1.01$ \\
+			\bottomrule
+		\end{tabular}
+		\caption{Cross-family transfer and same-family identity controls, $k{=}12$ endpoint transport, next token after a $1022$-token prefix ($n{=}256$ test, $n{=}100$ dev per direction). Cross-entropy in nats, document means. Recovery as defined in Section~\ref{sec:eval}.}
+		\label{tab:cross}
+	\end{table}
+
+
+	\paragraph{The value map limits Llama$\to$Qwen.}
+	\label{sec:attribution} Each receiver layer draws on a band of source layers around its depth-matched position. Keys fit well at every depth ($R^2 \approx 0.65$), but value $R^2$ drops in the upper layers (mean $0.42$). To find where the loss comes from, we map one role and keep the other native. Toward Qwen, mapping only the values lowers next-token recovery by $0.20$, and mapping only the keys by $0.03$. The gap widens at tokens $2$--$16$, where mapped values with native keys recover $0.29$, against $0.85$ for mapped keys with native values. Toward Llama, neither role costs more than $0.07$.
+
+	\paragraph{The RoPE correction needs both of its parts.}
+	\label{sec:rope-asymmetry} We ablate the two parts of the correction at evaluation time, without refitting. Rotating the mapped keys with the receiver's schedule at the source token's index instead of the receiver's position drops next-token recovery from $0.96$ and $0.83$ to $0.36$ and $0.39$; rotating at the right position with the source model's schedule gives $0.36$ and $0.05$; injecting unrotated keys gives $0.16$ and $-0.31$, worse than no cache toward Qwen. KVPort must convert both the position and the schedule.
+
+	\subsection{Multi-token generation}
+	\label{sec:multitoken}
+
+Over $256$ generated tokens, the transplanted cache adds a constant per-token cost and keeps the prefix's topic. We hand off the same $1022$-token dev prefixes as in Table~\ref{tab:cross} and continue in two ways: teacher-forced, scoring the document's real next $256$ tokens, and free-running, where each cache generates its own text greedily.
+
+	\begin{figure}[t]
+		\centering
+		\input{figures/fig_multitoken}
+        \caption{Quality after a $1022$-token handoff ($100$ FineWeb-Edu dev documents per direction; error bars are $95\%$ bootstrap intervals over documents). (a)~KVPort's excess NLL over native prefill on the real continuation; native prefill is $0$. (b)~Similarity of each cache's greedy generation to the true continuation. Without the prefix (not shown), similarity is $0.38$--$0.40$ at every length.}
+		\label{fig:multitoken}
+	\end{figure}
+
+	\paragraph{Teacher forced generations.}
+    KVPort's excess NLL over native prefill stays roughly flat out to $256$ tokens (Figure~\ref{fig:multitoken}a), at $0.23$--$0.37$ nats per token toward Llama and $0.83$--$1.03$ toward Qwen, so errors do not compound and Qwen$\to$Llama loses less than Llama$\to$Qwen throughout. A receiver without the prefix starts $4.3$--$4.9$ nats behind native, but the continuation it is fed soon gives it context of its own: from tokens $65$--$128$ toward Llama and $17$--$32$ toward Qwen, it predicts the continuation as well as KVPort or better.
+    
+    \paragraph{Free-running generations}
+    Greedy generations from the KVPort cache match native prefill's for only a median of $2$ and $1$ tokens. Exact agreement is a strict test, though: most mismatches fall at near-ties, where native's top two tokens differ by less than one logit, and native prefill, fed its own greedy output, already disagrees with it after a median of $69$ and $36$ tokens from bf16 rounding alone. What matters is whether the text stays on topic, which we measure by embedding similarity to the true continuation (Figure~\ref{fig:multitoken}b). Toward Llama, KVPort stays within $0.02$--$0.03$ of native at every length; toward Qwen it scores about $0.54$, against $0.68$ for native and $0.38$ without the prefix. Generation length changes little. In the example of Table~\ref{tab:multitoken}, both caches continue a sentence about co-crystallization, while the receiver without the prefix writes a legal citation.
+
+        \begin{table}[t]
+        \centering
+        \small
+        \setlength{\tabcolsep}{4.5pt}
+        \begin{tabular}{lcccccc}
+            \toprule
+            & \multicolumn{3}{c}{Qwen$\to$Llama} & \multicolumn{3}{c}{Llama$\to$Qwen} \\
+            \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+            & native & KVPort & none & native & KVPort & none \\
+            \midrule
+            greedy generation: similarity to true text & $0.69$ & $0.66$ & $0.39$ & $0.68$ & $0.54$ & $0.38$ \\
+            HellaSwag accuracy (\%) & $66.9$ & $60.0$ & $41.3$ & $66.1$ & $55.8$ & $39.6$ \\
+            HellaSwag: same answer as native (\%) & -- & $86.0$ & $56.9$ & -- & $73.2$ & $56.1$ \\
+            \bottomrule
+        \end{tabular}
+
+        \vspace{6pt}
+        \setlength{\tabcolsep}{3pt}
+        \begin{tabular}{lp{0.84\linewidth}}
+            \toprule
+            prefix & \ldots\ an opportunity to move in a completely different direction -- a co-cr \\
+            \midrule
+            native & ystallization. In this case, the two solutes are not simply separated from each other, but \ldots \\
+            KVPort & ystallization process that leads to the formation of a new solid phase, a co-crystal, \ldots \\
+            none & ., 2011 WL 131201, at *2 (D. Mass. Jan. 14, 2011) (citing United States v. Zannino, \ldots \\
+            \bottomrule
+        \end{tabular}
+        \caption{Multi-token quality per direction. Similarity: $256$ greedy tokens on FineWeb-Edu dev ($n{=}100$); HellaSwag: validation ($n{=}1000$). None: the receiver without the prefix. Bottom: the first greedy tokens after a Qwen$\to$Llama handoff.}
+        \label{tab:multitoken}
+    \end{table}
+
+
+	\paragraph{Task accuracy and domain shift.}
+	On HellaSwag, with the context minus its last token transplanted, KVPort keeps $90\%$ and $84\%$ of native accuracy (Table~\ref{tab:multitoken}) on contexts that are short (median $30$ tokens) and outside the calibration domain. On WikiText-2 the next-token recovery stays at $0.80$ and $0.79$, but the per-token cost roughly doubles, to $0.5$--$1.1$ and $1.3$--$2.2$ nats.
+
+	\subsection{Handoff latency}
+    \label{sec:latency} We time each stage of the handoff on an H100, with a real source cache at each length, and compare it with a cold receiver prefill of the same tokens, assuming the source already holds its cache (Figure~\ref{fig:latency}). Only the ridge map grows with length, from $6.5$ to $43$\,ms between $512$ and $4096$ tokens toward Llama. The bootstrap forward is a fixed cost of about $23$\,ms toward Llama and $33$--$36$\,ms toward Qwen, and the other stages stay under $16$\,ms. Because of that fixed cost, the handoff is slower than an SDPA prefill with last-position logits up to $1024$ tokens ($0.68$--$0.86\times$). It breaks even near $1536$ tokens ($1.0$--$1.1\times$) and is faster beyond, by $1.2$--$1.3\times$ at $2048$ and $1.7\times$ at $4096$ ($2.2$--$2.5\times$ and $4.3$--$4.5\times$ against the eager prefill of our pipeline). Although the maps were fit on positions below $1024$, Qwen$\to$Llama keeps next-token recovery of $0.95$--$1.00$ up to $4096$ tokens, and $0.84$--$0.93$ over $16$ tokens. Llama$\to$Qwen recovers $0.54$--$0.77$ on the next token and is no better than no cache over $16$.
+
+      \begin{figure}[t]
+              \centering
+              \input{figures/fig_latency}
+              \caption{Handoff latency on an H100 (median of $18$ contexts from concatenated dev documents), assuming the source cache already exists. (a)~Time to first token of the handoff and of a cold receiver prefill of the same tokens (SDPA attention, last-position logits). (b)~Handoff stages for Qwen$\to$Llama; other covers strip, transport, RoPE and injection. Toward Qwen the bootstrap takes $33$--$36$\,ms.}
+              \label{fig:latency}
+      \end{figure}
+
+	\section{Related Work}
+	\label{sec:related}
+	Prefill is the forward pass that materializes a key--value (KV) cache before
+	decode. Prefix caching and paged attention reuse that cache \emph{within} one
+	model and tokenizer \citep{kwon2023vllm}.
+
+	Cross-model KV transfer is a different problem: the receiver should decode
+	from a \emph{transformed} source cache instead of re-prefilling. \citet{heo2026}
+	show that, \emph{within} a family and shared tokenizer, a closed-form per-head
+	ridge map on RoPE-stripped keys and values can skip receiver prefill. On matched-KV
+	pairs they report 73--98\% standalone-prefill retention on four of six pairs,
+	with sharp drops on two; a nonlinear MLP recovers HellaSwag on the failures.
+
+ Recent work explores activation and cache transfer across models \citep{liu2026dualcache, chen2026dense, fu2026c2c, dery2026latentalign, rossi2026lcf, liu2024droidspeak}; however, these methods either require both models to process the prompt or remain restricted to a single model family.
+ 
+	\section{Discussion \& Conclusion}
+	\label{sec:limitations}
+
+	\paragraph{When to hand off.}
+	Byte-span transport and a linear map suffice to move a KV cache between model families. Once tokens are aligned by their bytes, most of the remaining loss sits in the value map: mapped keys cost at most $0.07$ of next-token recovery in either direction, while mapped values cost $0.20$ toward Qwen. For a router, our measurements suggest handing off when the context exceeds about $1.5$k tokens, the source already holds its cache, and the task needs the prefix's content more than its wording, as in next-token scoring, multiple choice, or a short answer. Toward Llama the cache also carries $256$-token generations; toward Qwen, re-prefill when the receiver must write more than a few dozen tokens, until a better value map closes the one-nat gap.
+
+	\paragraph{Limitations.}
+We test one cross-family pair, with matched KV head count and dimension; the ridge map acts on flattened per-layer vectors and needs no matched layout, but we did not test another pair. The maps are fit on one domain. Transfer is weaker on WikiText-2 (next-token recovery $0.80$) and worse than no cache toward Qwen on synthetic digit strings. A rule that pools every overlapping source token would avoid the repeats, and we did not test one. Toward Qwen the loss sits in the mapped values, and a residual MLP (MSE objective, receiver layers 8--15) did not close it. The maps were fit on captures in which $1.8\%$ of Qwen$\to$Llama rows lacked a matching source token; we did not refit. We evaluate greedy decoding up to $256$ tokens and one multiple-choice task, not multi-turn use. Latency assumes the source cache already sits on the receiver's GPU.
+
+	\paragraph{Broader impact.}
+	\label{sec:impact}
+	Cross-model cache transfer can cut the compute, latency, and energy spent rereading long contexts when agents route between models. A transferred cache holds the content of the source prompt, so it needs the prompt's access controls, retention, and tenant isolation, and a tampered cache could inject content absent from the visible prompt. Transfer quality is partial and degrades outside the calibration domain, so deployments should monitor it and fall back to a full re-prefill when it drops.
+
+	\bibliographystyle{plainnat}
+	\bibliography{references}
+
+	\input{checklist.tex}
+\end{document}

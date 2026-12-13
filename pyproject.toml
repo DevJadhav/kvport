@@ -1,0 +1,105 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "kvport"
+version = "0.1.0"
+description = "Zero-prefill cross-family KV cache transfer across tokenizers"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [
+  { name = "Lan Chu" },
+  { name = "Dev Jadhav" },
+  { name = "Robert Jan Sokolewicz" },
+]
+keywords = ["kv-cache", "llm-inference", "cache-transfer", "ridge-regression", "rope"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "torch>=2.6",
+  "transformers>=4.51",
+  "tokenizers>=0.21",
+  "accelerate>=1.0",
+  "safetensors>=0.5",
+  "datasets>=3.0",
+  "pyarrow>=17.0",
+  "pydantic>=2.8",
+  "numpy>=2.0",
+  "scipy>=1.13",
+  "pyyaml>=6.0",
+  "jsonschema>=4.23",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3",
+  "pytest-timeout>=2.3",
+  "hypothesis>=6.112",
+  "scikit-learn>=1.5",
+  "ruff>=0.6",
+  "mypy>=1.11",
+  "aither-kvcache[transfer]>=2.4",
+]
+cloud = [
+  "modal>=1.0",
+]
+eval = [
+  "lm-eval>=0.4.5",
+]
+analysis = [
+  "sentence-transformers>=3.0",
+]
+all = ["kvport[dev,cloud,eval,analysis]"]
+
+[project.urls]
+Repository = "https://github.com/DevJadhav/kvport"
+Issues = "https://github.com/DevJadhav/kvport/issues"
+
+[project.scripts]
+kvport = "kvport.cli:main"
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+markers = [
+  "cpu: CPU-only unit, property, and contract tests",
+  "gpu: requires a CUDA GPU and (usually) model weights",
+  "repro: within-family reproduction against Heo et al.",
+  "slow: multi-second tests; still CPU-safe unless also marked gpu",
+]
+addopts = "-q --strict-markers"
+filterwarnings = [
+  "ignore::DeprecationWarning",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests", "modal", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "configs", "specs", "tests", "README.md", "LICENSE"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+packages = ["kvport"]
+ignore_missing_imports = true
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["E501", "E741"]
+"**/__init__.py" = ["F401"]  # package re-exports
+"scripts/build_paper_tables.py" = ["E501"]  # LaTeX templates
+"scripts/plot_transport_figure.py" = ["E501"]

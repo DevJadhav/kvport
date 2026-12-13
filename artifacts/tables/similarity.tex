@@ -1,0 +1,28 @@
+\begin{table}[t]\centering\small
+\begin{tabular}{llllllllllll}
+\toprule
+Dataset & Direction & tokens & n & native↔truth & KVPort↔truth & cold↔truth & shuffled floor & $\Delta$ KVPort$-$native & KVPort↔native & cold↔native & ROUGE-L n/K/c \\
+\midrule
+FineWeb-Edu dev & Qwen$\to$Llama & 16 & 99 & 0.626 & 0.607 & 0.398 & 0.363 & -0.019 [-0.043, 0.005] & 0.684 & 0.398 & 0.254 / 0.212 / 0.103 \\
+FineWeb-Edu dev & Qwen$\to$Llama & 32 & 98 & 0.647 & 0.628 & 0.387 & 0.361 & -0.019 [-0.038, 0.001] & 0.711 & 0.392 & 0.229 / 0.187 / 0.102 \\
+FineWeb-Edu dev & Qwen$\to$Llama & 64 & 94 & 0.678 & 0.643 & 0.391 & 0.361 & -0.035 [-0.053, -0.017] & 0.721 & 0.393 & 0.205 / 0.170 / 0.105 \\
+FineWeb-Edu dev & Qwen$\to$Llama & 128 & 89 & 0.689 & 0.655 & 0.389 & 0.357 & -0.034 [-0.052, -0.017] & 0.720 & 0.392 & 0.181 / 0.164 / 0.105 \\
+FineWeb-Edu dev & Qwen$\to$Llama & 256 & 80 & 0.689 & 0.658 & 0.390 & 0.370 & -0.031 [-0.049, -0.013] & 0.709 & 0.399 & 0.169 / 0.160 / 0.107 \\
+FineWeb-Edu dev & Llama$\to$Qwen & 16 & 100 & 0.624 & 0.521 & 0.388 & 0.360 & -0.103 [-0.129, -0.078] & 0.572 & 0.401 & 0.228 / 0.146 / 0.100 \\
+FineWeb-Edu dev & Llama$\to$Qwen & 32 & 99 & 0.643 & 0.534 & 0.381 & 0.357 & -0.108 [-0.136, -0.082] & 0.570 & 0.387 & 0.212 / 0.128 / 0.094 \\
+FineWeb-Edu dev & Llama$\to$Qwen & 64 & 97 & 0.668 & 0.538 & 0.381 & 0.365 & -0.130 [-0.159, -0.102] & 0.571 & 0.384 & 0.204 / 0.113 / 0.097 \\
+FineWeb-Edu dev & Llama$\to$Qwen & 128 & 92 & 0.680 & 0.546 & 0.378 & 0.366 & -0.134 [-0.162, -0.106] & 0.565 & 0.379 & 0.191 / 0.100 / 0.096 \\
+FineWeb-Edu dev & Llama$\to$Qwen & 256 & 82 & 0.678 & 0.543 & 0.378 & 0.365 & -0.135 [-0.165, -0.107] & 0.564 & 0.380 & 0.177 / 0.093 / 0.099 \\
+WikiText-2 & Qwen$\to$Llama & 16 & 100 & 0.617 & 0.571 & 0.380 & 0.366 & -0.046 [-0.070, -0.023] & 0.660 & 0.373 & 0.249 / 0.181 / 0.076 \\
+WikiText-2 & Qwen$\to$Llama & 32 & 100 & 0.636 & 0.601 & 0.359 & 0.353 & -0.035 [-0.054, -0.017] & 0.675 & 0.359 & 0.231 / 0.176 / 0.081 \\
+WikiText-2 & Qwen$\to$Llama & 64 & 100 & 0.674 & 0.629 & 0.350 & 0.350 & -0.045 [-0.062, -0.028] & 0.678 & 0.351 & 0.224 / 0.171 / 0.090 \\
+WikiText-2 & Qwen$\to$Llama & 128 & 100 & 0.704 & 0.632 & 0.349 & 0.352 & -0.072 [-0.089, -0.054] & 0.675 & 0.350 & 0.208 / 0.161 / 0.090 \\
+WikiText-2 & Llama$\to$Qwen & 16 & 100 & 0.611 & 0.489 & 0.355 & 0.354 & -0.122 [-0.156, -0.089] & 0.518 & 0.358 & 0.310 / 0.137 / 0.062 \\
+WikiText-2 & Llama$\to$Qwen & 32 & 100 & 0.621 & 0.482 & 0.336 & 0.334 & -0.139 [-0.167, -0.111] & 0.506 & 0.340 & 0.268 / 0.115 / 0.070 \\
+WikiText-2 & Llama$\to$Qwen & 64 & 100 & 0.663 & 0.490 & 0.335 & 0.339 & -0.173 [-0.202, -0.145] & 0.502 & 0.341 & 0.242 / 0.103 / 0.083 \\
+WikiText-2 & Llama$\to$Qwen & 128 & 100 & 0.684 & 0.493 & 0.330 & 0.347 & -0.190 [-0.217, -0.163] & 0.501 & 0.340 & 0.228 / 0.091 / 0.087 \\
+\bottomrule
+\end{tabular}
+\caption{Semantic similarity of the free-run continuation to the ground-truth text and to native Cosine of BAAI/bge-m3 embeddings unless noted. The shuffled floor pairs each native continuation with another document's ground truth. $\Delta$ is paired with a 95\% bootstrap.}
+\label{tab:similarity}
+\end{table}

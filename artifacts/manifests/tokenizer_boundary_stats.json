@@ -1,0 +1,25 @@
+{
+  "n_docs": 200,
+  "directions": {
+    "qwen3_8b_base_to_llama31_8b": {
+      "exact_endpoint_rate": 0.9998776626719451,
+      "mean_byte_lag": 0.0003474380116758746,
+      "frac_lag_gt8_bytes": 0.0,
+      "repeated_source_rate": 0.0006801955439851629,
+      "source_dropped_rate": 0.0208052629307658,
+      "empty_row_rate": 0.0,
+      "tokens_per_doc_source": 1042.765,
+      "tokens_per_doc_target": 1021.765
+    },
+    "llama31_8b_to_qwen3_8b_base": {
+      "exact_endpoint_rate": 0.9799853372434018,
+      "mean_byte_lag": 0.027937438905180842,
+      "frac_lag_gt8_bytes": 0.0,
+      "repeated_source_rate": 0.020386119257087,
+      "source_dropped_rate": 0.0006930421559095555,
+      "empty_row_rate": 1.466275659824047e-05,
+      "tokens_per_doc_source": 1002.825,
+      "tokens_per_doc_target": 1023.0
+    }
+  }
+}

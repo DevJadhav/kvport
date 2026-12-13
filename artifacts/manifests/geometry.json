@@ -1,0 +1,50 @@
+{
+  "qwen3_8b_base": {
+    "repo_id": "Qwen/Qwen3-8B-Base",
+    "revision": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4",
+    "expected_layers": 36,
+    "expected_kv_heads": 8,
+    "expected_head_dim": 128,
+    "expected_rope_theta": 1000000.0,
+    "rope_scaling": null,
+    "qk_norm": true
+  },
+  "qwen3_8b": {
+    "repo_id": "Qwen/Qwen3-8B",
+    "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "expected_layers": 36,
+    "expected_kv_heads": 8,
+    "expected_head_dim": 128,
+    "expected_rope_theta": 1000000.0,
+    "qk_norm": true
+  },
+  "qwen3_32b": {
+    "repo_id": "Qwen/Qwen3-32B",
+    "revision": "9216db5781bf21249d130ec9da846c4624c16137",
+    "expected_layers": 64,
+    "expected_kv_heads": 8,
+    "expected_head_dim": 128,
+    "expected_rope_theta": 1000000.0,
+    "qk_norm": true
+  },
+  "llama31_8b": {
+    "repo_id": "meta-llama/Llama-3.1-8B",
+    "revision": "d04e592bb4f6aa9cfee91e2e20afa771667e1d4b",
+    "expected_layers": 32,
+    "expected_kv_heads": 8,
+    "expected_head_dim": 128,
+    "expected_rope_theta": 500000.0,
+    "rope_scaling": "llama3",
+    "qk_norm": false
+  },
+  "ministral3_8b": {
+    "repo_id": "mistralai/Ministral-3-8B-Base-2512",
+    "revision": "d4883f9b36aa2e5d775730d3fdba3d30de51a8ef",
+    "expected_layers": 34,
+    "expected_kv_heads": 8,
+    "expected_head_dim": 128,
+    "expected_rope_theta": 1000000.0,
+    "rope_scaling": "yarn",
+    "qk_norm": false
+  }
+}

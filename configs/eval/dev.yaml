@@ -1,0 +1,6 @@
+split: dev
+context_lengths: [1024]
+bootstrap_replicates: 10000
+alpha: 0.05
+holm_family: [kl_reduction, recovery]
+conditions: [floor, ceiling, candidate, identity, index_aligned, wrong_document]

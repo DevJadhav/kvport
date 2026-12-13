@@ -1,0 +1,36 @@
+abi_version: v0.1
+layout: BHTD
+joint_axes: [L, role, B, H_kv, T, D]
+role: {K: 0, V: 1}
+dtype: bfloat16
+rope:
+  keys: rotated_at_capture
+  values: never_rotated
+capture_point:
+  qwen3: post_qk_norm_post_rope
+  llama: post_rope
+  ministral: post_rope
+invariants:
+  - id: I1_layout_bhtd
+    assert: "per-layer K and V are [B, H, T, D]; joint is [L, 2, B, H, T, D]"
+    tolerance: null
+  - id: I2_role_axis
+    assert: "joint axis 1 index 0 is K and index 1 is V"
+    tolerance: null
+  - id: I3_dtype_bf16
+    assert: "cache tensors stored as bfloat16"
+    tolerance: null
+  - id: I4_finite
+    assert: "all K/V entries finite"
+    tolerance: null
+  - id: I5_rope_flag
+    assert: "rope_applied True iff keys still carry capture-time rotation"
+    tolerance: null
+  - id: I6_grid_alignment
+    assert: "T matches TokenGrid length; specials have sentinel spans (-1,-1)"
+    tolerance: null
+  - id: I7_checksum
+    assert: "sha256 of serialized kv matches manifest_hash payload"
+    tolerance: null
+golden_manifest: tests/golden/abi/golden_manifest.json
+negative_fixtures: tests/golden/abi/negative/

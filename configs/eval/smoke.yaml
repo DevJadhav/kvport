@@ -1,0 +1,6 @@
+split: smoke
+context_lengths: [128]
+bootstrap_replicates: 1000
+alpha: 0.05
+holm_family: []
+conditions: [floor, ceiling, candidate]

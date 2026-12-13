@@ -1,0 +1,10 @@
+{
+  "task": "T121",
+  "n_expected": 1912,
+  "n_present": 1912,
+  "complete": true,
+  "sampled_q": "GAP",
+  "sampled_q_note": "T121 sampled-Q hooks were not written this wave: write_cache persists K/V only. Ridge/R\u00b2 use gathered K/V. G3a does not require Q.",
+  "missing": [],
+  "n_missing": 0
+}
